@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- route -->
+    <path android:fillColor="#777B80" android:pathData="M30,40 L78,40 L90,86 L18,86 Z"/>
+    <path android:fillColor="#FFF2C2" android:pathData="M52,46 L56,46 L57,56 L51,56 Z"/>
+    <!-- diamant -->
+    <path android:fillColor="#49EFFF" android:pathData="M54,22 L64,32 L54,44 L44,32 Z"/>
+    <path android:fillColor="#D6FFFF" android:pathData="M54,26 L58,32 L54,38 L50,32 Z"/>
+    <!-- voiture -->
+    <path android:fillColor="#1C212B" android:pathData="M34,62 L41,62 L41,80 L34,80 Z"/>
+    <path android:fillColor="#1C212B" android:pathData="M67,62 L74,62 L74,80 L67,80 Z"/>
+    <path android:fillColor="#B52E28" android:pathData="M38,56 L70,56 L70,82 L38,82 Z"/>
+    <path android:fillColor="#EF5143" android:pathData="M41,58 L67,58 L67,78 L41,78 Z"/>
+    <path android:fillColor="#A8E7FF" android:pathData="M45,50 L63,50 L63,60 L45,60 Z"/>
+    <path android:fillColor="#FF3B3B" android:pathData="M41,70 L47,70 L47,74 L41,74 Z"/>
+    <path android:fillColor="#FF3B3B" android:pathData="M61,70 L67,70 L67,74 L61,74 Z"/>
+</vector>

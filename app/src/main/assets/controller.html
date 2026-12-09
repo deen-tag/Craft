@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#102b3b">
+<title>Manette Rhaliss</title>
+<style>
+:root{--bg:#102b3b;--btn:#2a6a8e;--ink:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#102b3b}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",system-ui,Arial,sans-serif;touch-action:none;overscroll-behavior:none}
+#top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 14px 0;gap:10px}
+#st{font-weight:900;font-size:clamp(14px,3.6vw,20px);padding:6px 12px;border-radius:14px;background:#0006}
+#st.ok{background:#1e7a3acc}
+#pause{border:3px solid #fff9;border-radius:16px;background:var(--btn);color:#fff;font-size:26px;width:64px;height:48px;font-weight:900}
+#pad{position:fixed;left:0;right:0;bottom:0;top:64px;display:flex;align-items:center;justify-content:space-around;padding:0 max(14px,env(safe-area-inset-left)) calc(env(safe-area-inset-bottom) + 12px)}
+.cross{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:8px;width:min(46vw,64vh);height:min(46vw,64vh)}
+.b{border:4px solid #fff9;border-radius:24px;background:var(--btn);color:#fff;font-size:clamp(28px,8vw,56px);font-weight:900;box-shadow:0 7px 0 #0a1c28;display:flex;align-items:center;justify-content:center;touch-action:none}
+.b.on{transform:translateY(5px);box-shadow:0 2px 0 #0a1c28;background:#3b8fbd}
+#u{grid-column:2;grid-row:1}#l{grid-column:1;grid-row:2}#r{grid-column:3;grid-row:2}#d{grid-column:2;grid-row:3}
+#a{width:min(40vw,56vh);height:min(40vw,56vh);border-radius:50%;background:linear-gradient(#ffb02e,#ff7a00);font-size:clamp(40px,12vw,84px)}
+#a.on{background:linear-gradient(#ffcf6e,#ff9a2e)}
+@media (orientation:portrait){#pad{flex-direction:column;justify-content:space-evenly}.cross{width:min(70vw,38vh);height:min(70vw,38vh)}#a{width:min(52vw,28vh);height:min(52vw,28vh)}}
+</style>
+</head>
+<body>
+<div id="top"><div id="st">Connexion…</div><button id="pause" data-m="32">⏸</button></div>
+<div id="pad">
+  <div class="cross">
+    <div class="b" id="u" data-m="4">▲</div>
+    <div class="b" id="l" data-m="1">◀</div>
+    <div class="b" id="r" data-m="2">▶</div>
+    <div class="b" id="d" data-m="8">▼</div>
+  </div>
+  <div class="b" id="a" data-m="16">⚡</div>
+</div>
+<script>
+(function(){
+"use strict";
+var ws=null,mask=0,sent=-1,st=document.getElementById('st'),down={};
+function setSt(t,ok){st.textContent=t;st.className=ok?'ok':''}
+function send(){
+  if(ws&&ws.readyState===1&&sent!==mask){try{ws.send('m:'+mask);sent=mask}catch(e){}}
+}
+function connect(){
+  setSt('Connexion…',false);
+  try{ws=new WebSocket('ws://'+location.host+'/ws')}catch(e){setTimeout(connect,1000);return}
+  ws.onopen=function(){setSt('📺 Connecté à la TV ✔',true);sent=-1;send()};
+  ws.onclose=function(){setSt('Connexion perdue… 🔄',false);sent=-1;setTimeout(connect,1000)};
+  ws.onerror=function(){try{ws.close()}catch(e){}};
+}
+function recompute(){
+  var m=0;for(var k in down){if(down[k])m|=down[k]}
+  mask=m;send();
+}
+document.querySelectorAll('[data-m]').forEach(function(el){
+  var bit=+el.getAttribute('data-m');
+  el.addEventListener('pointerdown',function(e){
+    e.preventDefault();down[e.pointerId]=bit;el.classList.add('on');
+    try{el.setPointerCapture(e.pointerId)}catch(_){}
+    if(navigator.vibrate)try{navigator.vibrate(12)}catch(_){}
+    recompute();
+  });
+  ['pointerup','pointercancel'].forEach(function(ev){
+    el.addEventListener(ev,function(e){delete down[e.pointerId];el.classList.remove('on');recompute()});
+  });
+});
+document.addEventListener('contextmenu',function(e){e.preventDefault()});
+document.addEventListener('visibilitychange',function(){if(document.hidden){down={};mask=0;document.querySelectorAll('.on').forEach(function(x){x.classList.remove('on')});send()}});
+window.__rcTest={get mask(){return mask}};
+connect();
+})();
+</script>
+</body>
+</html>

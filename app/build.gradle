@@ -1,0 +1,22 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.rhalisscraft.game'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.rhalisscraft.game'
+        minSdk 22
+        targetSdk 35
+        versionCode 4
+        versionName '2.2'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    buildTypes {
+        release { minifyEnabled false }
+    }
+    lint { abortOnError false }
+}
