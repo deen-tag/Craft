@@ -1,4 +1,4 @@
-RHALISS CRAFT v6.0 - le jeu de Rhaliss
+RHALISS CRAFT v6.1 - le jeu de Rhaliss
 
 JEUX
 - Ecran de choix : Voiture, Construire, Aventure, Parkour et Chrono (tous prets).
@@ -75,3 +75,7 @@ CHRONO (nouveau en v6.0)
 - Un fantome bleu rejoue ton meilleur temps. En haut : l'ecart (+0,8 s en rouge = en retard, -1,2 s en vert = en avance).
 - Nouveau record = nouveau fantome (sauvegarde sur l'appareil). 1 a 3 etoiles selon l'objectif de temps.
 - Tomber ramene au dernier drapeau, le chrono continue.
+
+MANETTE TELEPHONE : JOYSTICK (v6.1)
+- La manette a maintenant un joystick rond (a la place de la croix). Pousse vers le haut = sauter en Aventure et Parkour.
+- Le bouton en haut (✚ / 🕹️) permet de revenir a la croix ou de reprendre le joystick. Le choix est memorise.

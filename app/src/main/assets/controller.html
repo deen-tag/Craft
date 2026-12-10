@@ -28,11 +28,19 @@ body.build #pad{top:118px}
 #a{width:min(40vw,56vh);height:min(40vw,56vh);border-radius:50%;background:linear-gradient(#ffb02e,#ff7a00);font-size:clamp(40px,12vw,84px)}
 #a.on{background:linear-gradient(#ffcf6e,#ff9a2e)}
 @media (orientation:portrait){#pad{flex-direction:column;justify-content:space-evenly}.cross{width:min(70vw,38vh);height:min(70vw,38vh)}#a{width:min(52vw,28vh);height:min(52vw,28vh)}}
+#joy{display:none;position:relative;width:min(46vw,64vh);height:min(46vw,64vh);border-radius:50%;background:radial-gradient(#1c4a66,#0d2535);border:4px solid #fff9;box-shadow:0 7px 0 #0a1c28,inset 0 0 30px #0008;touch-action:none;align-items:center;justify-content:center}
+#joy:before{content:"";position:absolute;inset:18%;border-radius:50%;border:3px dashed #fff3}
+#knob{position:absolute;left:50%;top:50%;width:42%;height:42%;margin:-21% 0 0 -21%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7fd0ff,#2a6a8e);border:4px solid #fff;box-shadow:0 6px 0 #0a1c28;pointer-events:none;transition:background .1s}
+#joy.act #knob{background:radial-gradient(circle at 35% 30%,#ffe08a,#ff9a1e)}
+html.joy .cross{display:none}html.joy #joy{display:flex}
+#tg{border:3px solid #fff9;border-radius:16px;background:var(--btn);color:#fff;font-size:24px;width:64px;height:48px;font-weight:900}
+@media (orientation:portrait){#joy{width:min(70vw,38vh);height:min(70vw,38vh)}}
 </style>
 </head>
 <body>
-<div id="top"><div id="st">Connexion…</div><div id="ex"><button class="sm" data-m="128">◀🧱</button><button class="sm" data-m="64">🎯</button><button class="sm" data-m="256">🧱▶</button></div><button id="pause" data-m="32">⏸</button></div>
+<div id="top"><div id="st">Connexion…</div><div id="ex"><button class="sm" data-m="128">◀🧱</button><button class="sm" data-m="64">🎯</button><button class="sm" data-m="256">🧱▶</button></div><button id="tg">🕹️</button><button id="pause" data-m="32">⏸</button></div>
 <div id="pad">
+  <div id="joy"><div id="knob"></div></div>
   <div class="cross">
     <div class="b" id="u" data-m="4">▲</div>
     <div class="b" id="l" data-m="1">◀</div>
@@ -73,6 +81,24 @@ document.querySelectorAll('[data-m]').forEach(function(el){
     el.addEventListener(ev,function(e){delete down[e.pointerId];el.classList.remove('on');recompute()});
   });
 });
+(function(){
+  var root=document.documentElement,tg=document.getElementById('tg'),joy=document.getElementById('joy'),knob=document.getElementById('knob'),pid=null;
+  var pref='joy';try{pref=localStorage.getItem('rc_pad')||'joy'}catch(_){}
+  function apply(){root.className=pref==='joy'?'joy':'';tg.textContent=pref==='joy'?'✚':'🕹️'}
+  apply();
+  tg.addEventListener('click',function(){pref=pref==='joy'?'cross':'joy';try{localStorage.setItem('rc_pad',pref)}catch(_){}apply();delete down.joy;knob.style.transform='';recompute()});
+  function upd(e){
+    var r=joy.getBoundingClientRect(),R=r.width/2,cx=r.left+R,cy=r.top+R,dx=e.clientX-cx,dy=e.clientY-cy,d=Math.sqrt(dx*dx+dy*dy),mx=R*.5;
+    var k=d>mx?mx/d:1;knob.style.transform='translate('+(dx*k)+'px,'+(dy*k)+'px)';
+    var b=0;if(dx>R*.3)b|=2;else if(dx<-R*.3)b|=1;if(dy<-R*.45)b|=4;else if(dy>R*.45)b|=8;
+    if(b!==(down.joy||0)){if(b&&navigator.vibrate)try{navigator.vibrate(8)}catch(_){}}
+    down.joy=b;joy.className=b?'act':'';recompute();
+  }
+  function end(e){if(e.pointerId!==pid)return;pid=null;delete down.joy;joy.className='';knob.style.transform='';recompute()}
+  joy.addEventListener('pointerdown',function(e){e.preventDefault();pid=e.pointerId;try{joy.setPointerCapture(e.pointerId)}catch(_){}upd(e)});
+  joy.addEventListener('pointermove',function(e){if(e.pointerId===pid)upd(e)});
+  joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);
+})();
 document.addEventListener('contextmenu',function(e){e.preventDefault()});
 document.addEventListener('visibilitychange',function(){if(document.hidden){down={};mask=0;document.querySelectorAll('.on').forEach(function(x){x.classList.remove('on')});send()}});
 window.__rcTest={get mask(){return mask}};
