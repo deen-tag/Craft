@@ -8,8 +8,8 @@ android {
         applicationId 'com.rhalisscraft.game'
         minSdk 22
         targetSdk 35
-        versionCode 9
-        versionName '6.1'
+        versionCode 10
+        versionName '6.2'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

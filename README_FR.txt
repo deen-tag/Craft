@@ -1,4 +1,4 @@
-RHALISS CRAFT v6.1 - le jeu de Rhaliss
+RHALISS CRAFT v6.2 - le jeu de Rhaliss
 
 JEUX
 - Ecran de choix : Voiture, Construire, Aventure, Parkour et Chrono (tous prets).
