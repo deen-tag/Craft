@@ -8,15 +8,24 @@ android {
         applicationId 'com.rhalisscraft.game'
         minSdk 22
         targetSdk 35
-        versionCode 10
-        versionName '6.2'
+        versionCode 11
+        versionName '6.3'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+    signingConfigs {
+        rhaliss {
+            storeFile file('rhaliss.keystore')
+            storePassword 'rhaliss123'
+            keyAlias 'rhaliss'
+            keyPassword 'rhaliss123'
+        }
+    }
     buildTypes {
-        release { minifyEnabled false }
+        debug { signingConfig signingConfigs.rhaliss }
+        release { minifyEnabled false; signingConfig signingConfigs.rhaliss }
     }
     lint { abortOnError false }
 }

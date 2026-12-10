@@ -1,4 +1,4 @@
-RHALISS CRAFT v6.2 - le jeu de Rhaliss
+RHALISS CRAFT v6.3 - le jeu de Rhaliss
 
 JEUX
 - Ecran de choix : Voiture, Construire, Aventure, Parkour et Chrono (tous prets).
@@ -79,3 +79,8 @@ CHRONO (nouveau en v6.0)
 MANETTE TELEPHONE : JOYSTICK (v6.1)
 - La manette a maintenant un joystick rond (a la place de la croix). Pousse vers le haut = sauter en Aventure et Parkour.
 - Le bouton en haut (✚ / 🕹️) permet de revenir a la croix ou de reprendre le joystick. Le choix est memorise.
+
+MISES A JOUR SANS DESINSTALLER (v6.3)
+- L'appli est signee avec une cle fixe (app/rhaliss.keystore). Chaque nouvel APK s'installe PAR-DESSUS l'ancien, les sauvegardes sont gardees.
+- Une seule fois : desinstaller l'ancienne version (signee avec une autre cle), puis installer la v6.3.
+- Ne supprime pas le fichier rhaliss.keystore du depot, sinon il faudra desinstaller a nouveau.
