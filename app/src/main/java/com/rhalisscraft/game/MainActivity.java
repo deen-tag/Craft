@@ -30,6 +30,16 @@ public class MainActivity extends Activity {
             String u = (s == null) ? null : s.getUrl();
             return u == null ? "" : u;
         }
+
+        /** Dit aux manettes-téléphones dans quel jeu on est ("car" ou "build"). */
+        @JavascriptInterface
+        public void padMode(final String mode) {
+            final ControllerServer s = server;
+            if (s == null || mode == null) return;
+            new Thread(new Runnable() {
+                @Override public void run() { s.broadcast("mode:" + mode); }
+            }).start();
+        }
     }
 
     @Override

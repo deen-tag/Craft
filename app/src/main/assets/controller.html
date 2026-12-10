@@ -14,6 +14,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #st{font-weight:900;font-size:clamp(14px,3.6vw,20px);padding:6px 12px;border-radius:14px;background:#0006}
 #st.ok{background:#1e7a3acc}
 #pause{border:3px solid #fff9;border-radius:16px;background:var(--btn);color:#fff;font-size:26px;width:64px;height:48px;font-weight:900}
+#ex{display:none;gap:8px}
+body.build #ex{display:flex}
+.sm{border:3px solid #fff9;border-radius:14px;background:var(--btn);color:#fff;font-size:clamp(16px,4.4vw,24px);font-weight:900;height:48px;min-width:54px;padding:0 10px;touch-action:none}
+.sm.on{background:#3b8fbd;transform:translateY(3px)}
+#top{flex-wrap:wrap}
+body.build #pad{top:118px}
 #pad{position:fixed;left:0;right:0;bottom:0;top:64px;display:flex;align-items:center;justify-content:space-around;padding:0 max(14px,env(safe-area-inset-left)) calc(env(safe-area-inset-bottom) + 12px)}
 .cross{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:8px;width:min(46vw,64vh);height:min(46vw,64vh)}
 .b{border:4px solid #fff9;border-radius:24px;background:var(--btn);color:#fff;font-size:clamp(28px,8vw,56px);font-weight:900;box-shadow:0 7px 0 #0a1c28;display:flex;align-items:center;justify-content:center;touch-action:none}
@@ -25,7 +31,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 </style>
 </head>
 <body>
-<div id="top"><div id="st">Connexion…</div><button id="pause" data-m="32">⏸</button></div>
+<div id="top"><div id="st">Connexion…</div><div id="ex"><button class="sm" data-m="128">◀🧱</button><button class="sm" data-m="64">🎯</button><button class="sm" data-m="256">🧱▶</button></div><button id="pause" data-m="32">⏸</button></div>
 <div id="pad">
   <div class="cross">
     <div class="b" id="u" data-m="4">▲</div>
@@ -46,6 +52,7 @@ function send(){
 function connect(){
   setSt('Connexion…',false);
   try{ws=new WebSocket('ws://'+location.host+'/ws')}catch(e){setTimeout(connect,1000);return}
+  ws.onmessage=function(e){if(typeof e.data==='string'&&e.data.indexOf('mode:')===0){var m=e.data.slice(5);document.body.className=(m==='build')?'build':'';document.getElementById('a').textContent=(m==='build')?'⛏️':(m==='adv')?'🦘':'⚡'}};
   ws.onopen=function(){setSt('📺 Connecté à la TV ✔',true);sent=-1;send()};
   ws.onclose=function(){setSt('Connexion perdue… 🔄',false);sent=-1;setTimeout(connect,1000)};
   ws.onerror=function(){try{ws.close()}catch(e){}};

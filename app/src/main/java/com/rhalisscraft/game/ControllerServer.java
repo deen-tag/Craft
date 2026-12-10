@@ -20,6 +20,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * Le téléphone ouvre http://IP:PORT/ (page manette) puis se connecte en WebSocket sur /ws
  * et envoie des messages texte "m:<masque>" :
  * 1=gauche 2=droite 4=haut 8=bas 16=A(OK/turbo) 32=Start(pause)
+ * 64=B(viser) 128=bloc precedent 256=bloc suivant
+ * Dans l'autre sens, la TV envoie "mode:car" ou "mode:build" pour adapter la manette.
  * Java pur (pas de classes Android) pour pouvoir être testé sur un ordinateur.
  */
 public class ControllerServer {
@@ -39,6 +41,7 @@ public class ControllerServer {
     private final int basePort;
     private final Listener listener;
     private final Map<Socket, Integer> masks = new ConcurrentHashMap<Socket, Integer>();
+    private final Map<Socket, OutputStream> outs = new ConcurrentHashMap<Socket, OutputStream>();
     private volatile ServerSocket server;
     private volatile boolean running;
     private volatile int port = -1;
@@ -49,6 +52,18 @@ public class ControllerServer {
         this.page = pageHtml;
         this.basePort = basePort;
         this.listener = listener;
+    }
+
+    private volatile String lastMode = null;
+
+    /** Envoie un message texte court (moins de 126 octets) a tous les telephones connectes. */
+    public void broadcast(String msg) {
+        final byte[] data = msg.getBytes(UTF8);
+        if (data.length >= 126) return;
+        if (msg.startsWith("mode:")) lastMode = msg;
+        for (Map.Entry<Socket, OutputStream> e : outs.entrySet()) {
+            try { sendFrame(e.getValue(), 1, data); } catch (IOException ignored) { }
+        }
     }
 
     public int getPort() { return port; }
@@ -94,6 +109,7 @@ public class ControllerServer {
             try { s.close(); } catch (IOException ignored) { }
         }
         masks.clear();
+        outs.clear();
         refresh();
     }
 
@@ -197,8 +213,10 @@ public class ControllerServer {
         out.write(head.getBytes(UTF8));
         out.flush();
         masks.put(s, 0);
+        outs.put(s, out);
         refresh();
         sendFrame(out, 1, "hello".getBytes(UTF8));
+        if (lastMode != null) sendFrame(out, 1, lastMode.getBytes(UTF8));
         try {
             while (running) {
                 int b0 = in.read();
@@ -221,7 +239,7 @@ public class ControllerServer {
                 else if (op == 1) {
                     String m = new String(data, UTF8);
                     if (m.startsWith("m:")) {
-                        try { masks.put(s, Integer.parseInt(m.substring(2).trim()) & 63); } catch (NumberFormatException ignored) { }
+                        try { masks.put(s, Integer.parseInt(m.substring(2).trim()) & 1023); } catch (NumberFormatException ignored) { }
                         refresh();
                     }
                 }
@@ -229,6 +247,7 @@ public class ControllerServer {
         } catch (IOException ignored) {
         } finally {
             masks.remove(s);
+            outs.remove(s);
             try { s.close(); } catch (IOException ignored) { }
             refresh();
         }
